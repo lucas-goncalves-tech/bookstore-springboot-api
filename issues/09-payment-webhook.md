@@ -34,3 +34,8 @@ Stripe tells the API the payment result through a webhook, and the API reacts ex
 - [ ] A request with an invalid signature returns 400 and leaves the order untouched.
 - [ ] An event whose amount does not match the order total does not confirm the order.
 - [ ] Tests use signed fixture payloads; CI does not depend on Stripe's network.
+## OWASP additions (A04, A08, A09)
+
+- Signature verification enforces Stripe's timestamp tolerance (five minutes) so a captured webhook cannot be replayed later; event-id deduplication from this issue is the second replay guard.
+- Signature failures, amount mismatches, and unknown-order events write audit log entries with event id and reason, never the signing secret or full payload.
+- Additional acceptance: a correctly signed but stale-timestamp delivery is rejected; an audit entry exists for each rejection class.

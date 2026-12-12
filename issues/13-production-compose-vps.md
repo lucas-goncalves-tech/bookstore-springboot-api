@@ -38,3 +38,10 @@ The whole system runs on one VPS with Docker Compose: nginx as the only public d
 - [ ] Restarting the stack preserves data (volumes) and the app recovers without manual steps.
 - [ ] A backup is taken and restored into a scratch database; row counts match.
 - [ ] Killing the app container results in it restarting and health returning to UP.
+## OWASP additions (A02, A04, A09)
+
+- OpenAPI and Swagger UI are disabled in the production profile. This is decided here, not left open from issue 12.
+- The app refuses to start in production with missing, short, or development-default secrets, including the JWT key, database password, storage keys, and Stripe keys.
+- Backups are encrypted at rest with a key stored outside the VPS backup volume, and the restore test decrypts them.
+- nginx sends the security headers defined in issue 12; the deploy checklist includes where logs live and which audit events to alert on.
+- Additional acceptance: starting prod compose with a development-default secret fails fast; an external scan shows security headers and no OpenAPI surface.

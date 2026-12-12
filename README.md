@@ -81,7 +81,7 @@ Work the issues in order. Each issue states its prerequisites, constraints, and 
 | 09 | [Payment webhook](issues/09-payment-webhook.md) | Signature verification, event dedupe, confirm/release stock |
 | 10 | [Reservation expiry](issues/10-reservation-expiry.md) | Abandoned reservations release stock exactly once |
 | 11 | [Order history and reviews](issues/11-order-history-and-reviews.md) | Customer order views, one review per user/book, admin orders |
-| 12 | [Hardening](issues/12-hardening.md) | Error model, OpenAPI, rate limiting, coverage gate |
+| 12 | [OWASP hardening + verification](issues/12-hardening.md) | OWASP Top 10:2025 controls, access matrix, rate limiting, coverage gate |
 | 13 | [Production compose for a VPS](issues/13-production-compose-vps.md) | nginx + TLS, MinIO, backups, secrets by environment |
 | 14 | [CD and portfolio polish](issues/14-cd-and-portfolio-polish.md) | GHCR image, SSH deploy, smoke test, rollback, final README |
 
@@ -96,7 +96,22 @@ All configuration comes from environment variables. Secrets are never committed;
 - Real money and real AWS. Payments are Stripe test mode, storage is fakecloud locally and MinIO on the VPS. Pointing the same S3 code at real AWS later is a configuration change, not a rewrite.
 - Any cache or queue layer. PostgreSQL is the single source of truth for stock, orders, and sessions at this scale.
 
-## Security notes
+## Security — OWASP Top 10:2025 mapping
+
+| Category | How this project addresses it | Proven in |
+| --- | --- | --- |
+| A01 Broken Access Control | Deny by default, USER/ADMIN roles, ownership checks returning 404 for other users' orders, private bucket with short-lived presigned URLs, health-only public actuator, OpenAPI disabled in production, no client-supplied URL fetching (SSRF not applicable) | 02, 04, 05, 11, 12, 13 |
+| A02 Security Misconfiguration | nginx TLS + headers, only proxy ports public, no default credentials, fail-fast on weak/missing secrets in production, verbose errors off, explicit CORS allowlist | 01, 12, 13 |
+| A03 Software Supply Chain Failures | Maven wrapper, pinned dependencies/actions/base images, secret scan and dependency vulnerability gate in CI, least-privilege CI permissions, SHA-tagged images | 01, 12, 14 |
+| A04 Cryptographic Failures | BCrypt passwords, hashed refresh tokens, JWT algorithm allowlist with issuer/audience and key rotation, Stripe signature verification, TLS, encrypted backups | 02, 03, 09, 13 |
+| A05 Injection | Parameterized JPA only, strict validation, enum statuses, pagination/sort allowlists, upload magic-byte checks with SVG rejected, log sanitization | 04, 05, 07, 11, 12 |
+| A06 Insecure Design | Threat model below, state machine, idempotent checkout, atomic stock reservation, amount/rate limits, abuse-case tests | 06–12 |
+| A07 Authentication Failures | Password policy, generic login errors, refresh rotation with reuse detection, rate-limited auth endpoints, banned-user check | 02, 03, 12 |
+| A08 Software/Data Integrity Failures | Signed Stripe webhooks with timestamp tolerance and event deduplication, server-computed amounts, Flyway checksums, immutable image tags | 08, 09, 14 |
+| A09 Security Logging & Alerting Failures | Structured audit logs for auth failures, admin actions, payment anomalies, and webhook rejections; correlation ids; no secrets or tokens in logs | 09, 12, 13 |
+| A10 Mishandling of Exceptional Conditions | Fail closed, constraint-race handling, bounded inputs and pagination, reservation expiry releasing stock exactly once, generic error bodies | 04, 06, 10, 12 |
+
+Threat model in one paragraph: the attacker can reach the public catalog, auth endpoints, webhook, and presigned URLs from the internet; can replay webhooks, stuff credentials, probe other users' order ids, and upload malicious files if they obtain an admin session. The attacker cannot read the database, object storage, Stripe secret, or environment. Every control above exists because of that model; a compromised host or a malicious admin is out of scope and stated as such.
 
 - Passwords hashed with BCrypt; refresh tokens stored only as hashes.
 - Payment amounts are always computed server-side from database prices, never accepted from the client.

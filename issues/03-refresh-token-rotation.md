@@ -32,3 +32,8 @@ Sessions that survive access-token expiry without weakening security: rotating r
 - [ ] An expired refresh token is rejected.
 - [ ] Two parallel refreshes with the same token produce exactly one success.
 - [ ] Tests assert the stored value is a hash, not the raw token.
+## OWASP additions (A01, A07, A09)
+
+- If refresh tokens travel in cookies: `HttpOnly`, `Secure`, `SameSite=Lax` or `Strict`, scoped path, and CSRF protection on refresh/logout. If they travel in the response body, document the client storage risk explicitly. Pick one; do not support both.
+- Reuse detection and session revocation write audit log events with user id and correlation id, never the token itself.
+- Additional acceptance: refresh and logout reject cross-site requests when cookie transport is chosen; audit events exist for reuse detection.

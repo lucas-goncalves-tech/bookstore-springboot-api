@@ -34,3 +34,9 @@ None. This is the first issue.
 - [ ] `mvn test` passes locally with only Docker available (Testcontainers), without the dev compose running.
 - [ ] CI is green on GitHub and the JaCoCo report artifact exists.
 - [ ] No committed file contains a real secret; configuration is environment-driven.
+## OWASP additions (A02, A03)
+
+- Commit the Maven wrapper (`mvnw`, `mvnw.cmd`, `.mvn/wrapper/`) and a `.gitignore` covering `target/`, `.env`, and IDE files in this issue, even though later issues are where they pay off.
+- Pin dependency versions, GitHub Actions to full commit SHAs, and compose image tags. No floating `latest` anywhere.
+- CI runs with least-privilege permissions (`contents: read` until issue 14 needs more) and includes a secret scan that fails the build on committed secrets.
+- Additional acceptance: committing a fake secret in a scratch branch fails CI; remove the branch after proving it.

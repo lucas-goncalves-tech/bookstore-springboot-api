@@ -36,3 +36,9 @@ Pushing to main ships the API to the VPS automatically, safely, with a way back.
 - [ ] A deliberately failing test blocks image publication and deployment.
 - [ ] A stranger following only the README can run the project locally and complete a test purchase end to end.
 - [ ] The design-decisions section explains the concurrency and payment choices in the author's own words.
+## OWASP additions (A03, A08)
+
+- CI permissions stay least-privilege per job; only the deploy job can read the SSH secret, and no job runs with write-all tokens.
+- Actions remain pinned to commit SHAs, the deployed image is referenced by digest in the deploy record, and an SBOM is generated for the published image.
+- SSH host key verification uses a pinned known-hosts entry; `StrictHostKeyChecking=no` is not acceptable.
+- Additional acceptance: a pull request from a fork cannot access deploy secrets; the deploy log records the exact image digest that went live.

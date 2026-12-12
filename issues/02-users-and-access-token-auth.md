@@ -32,3 +32,10 @@ Users can register and log in, passwords are stored safely, and protected endpoi
 - [ ] A token with a tampered signature or expired expiry is rejected with 401.
 - [ ] A banned user with correct credentials cannot log in.
 - [ ] Integration tests cover the above against Testcontainers PostgreSQL and CI stays green.
+## OWASP additions (A04, A07)
+
+- Password policy: 12 to 128 characters, rejected if equal to the email or on a small embedded common-password denylist. No composition rules that push users toward predictable patterns.
+- JWT: fixed algorithm allowlist (no `alg` negotiation from the token), issuer and audience claims validated, issued-at/expiry with small clock skew, signing key at least 32 bytes from the environment, and a `kid`-based rotation path accepting the previous key during a documented window.
+- Login failures are generic and timing-similar for unknown email versus wrong password. Credential-stuffing rate limits land in issue 12; account lockout is deliberately not used, because it lets an attacker lock out victims.
+- The seeded admin exists only when its environment variables are set, has no default password, and seeding is disabled in the production profile unless explicitly enabled for first boot.
+- Additional acceptance: weak password rejected; token with wrong issuer, audience, or algorithm rejected; login error bodies identical for unknown email and wrong password.

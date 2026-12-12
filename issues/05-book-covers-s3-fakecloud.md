@@ -36,3 +36,9 @@ Book cover images stored in S3-compatible object storage, replacing the original
 - [ ] An expired presigned URL no longer works.
 - [ ] USER role cannot obtain an upload URL.
 - [ ] Integration tests run against fakecloud or a Testcontainers S3-compatible substitute and do not touch any real AWS endpoint.
+## OWASP additions (A01, A05)
+
+- Content type is verified by magic bytes at confirm time, not by the declared header or file extension. SVG is rejected outright; a stored SVG is script content served from your storage domain.
+- The presigned PUT binds content type and maximum content length, expires within five minutes, and is scoped to the single server-generated key. The presigned GET sets a safe content disposition and `nosniff` response headers.
+- Bucket stays private in every environment; there is no public-read policy at any stage.
+- Additional acceptance: a renamed executable or an SVG with an image extension is rejected at confirm and deleted; a presigned PUT cannot be reused for a different key or a larger body.

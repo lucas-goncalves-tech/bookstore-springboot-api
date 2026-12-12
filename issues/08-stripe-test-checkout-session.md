@@ -35,3 +35,8 @@ A pending order can be paid through Stripe's hosted checkout page, in test mode 
 - [ ] Retrying session creation for the same attempt does not create a second Stripe session.
 - [ ] Starting the app with a live-mode key configured fails fast with a clear message.
 - [ ] Tests mock the Stripe client; CI never calls the real Stripe API.
+## OWASP additions (A01, A06)
+
+- Success and cancel URLs come only from server configuration allowlists. No request parameter can influence the redirect target; an open redirect through the payment flow is a failure of this issue.
+- Session metadata carries the order id, and issue 09 cross-checks it against the stored session before confirming anything.
+- Additional acceptance: a payment-session request containing a foreign redirect URL is rejected or ignored per the documented contract, and the hosted page still returns to the configured URL.
