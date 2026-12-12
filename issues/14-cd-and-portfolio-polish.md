@@ -42,3 +42,7 @@ Pushing to main ships the API to the VPS automatically, safely, with a way back.
 - Actions remain pinned to commit SHAs, the deployed image is referenced by digest in the deploy record, and an SBOM is generated for the published image.
 - SSH host key verification uses a pinned known-hosts entry; `StrictHostKeyChecking=no` is not acceptable.
 - Additional acceptance: a pull request from a fork cannot access deploy secrets; the deploy log records the exact image digest that went live.
+## Exact security defaults
+
+- SBOM: CycloneDX Maven plugin generates the SBOM in CI and it is stored with the image build artifacts.
+- Deploy records the image digest; rollback redeploys a previous digest, never a moving tag.

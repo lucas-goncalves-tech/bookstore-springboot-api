@@ -45,3 +45,7 @@ The whole system runs on one VPS with Docker Compose: nginx as the only public d
 - Backups are encrypted at rest with a key stored outside the VPS backup volume, and the restore test decrypts them.
 - nginx sends the security headers defined in issue 12; the deploy checklist includes where logs live and which audit events to alert on.
 - Additional acceptance: starting prod compose with a development-default secret fails fast; an external scan shows security headers and no OpenAPI surface.
+## Exact security defaults
+
+- Logs: Docker `json-file` driver, `max-size: 10m`, `max-file: 5` per service. A cron job every 5 minutes checks health and the audit thresholds from issue 12 and appends breaches to an alerts log on the VPS. Log-based alerting without a paging service, stated honestly.
+- Backups: daily `pg_dump` plus MinIO volume snapshot, encrypted with **age** to a public key whose private key stays off the VPS, retention 7 daily and 4 weekly, restore test decrypts with the offline key.

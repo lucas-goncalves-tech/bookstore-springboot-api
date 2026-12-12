@@ -102,7 +102,7 @@ All configuration comes from environment variables. Secrets are never committed;
 | --- | --- | --- |
 | A01 Broken Access Control | Deny by default, USER/ADMIN roles, ownership checks returning 404 for other users' orders, private bucket with short-lived presigned URLs, health-only public actuator, OpenAPI disabled in production, no client-supplied URL fetching (SSRF not applicable) | 02, 04, 05, 11, 12, 13 |
 | A02 Security Misconfiguration | nginx TLS + headers, only proxy ports public, no default credentials, fail-fast on weak/missing secrets in production, verbose errors off, explicit CORS allowlist | 01, 12, 13 |
-| A03 Software Supply Chain Failures | Maven wrapper, pinned dependencies/actions/base images, secret scan and dependency vulnerability gate in CI, least-privilege CI permissions, SHA-tagged images | 01, 12, 14 |
+| A03 Software Supply Chain Failures | Maven wrapper, pinned dependencies/actions/base images, gitleaks secret scan, OWASP Dependency-Check gate at CVSS 7.0+, least-privilege CI permissions, digest-deployed images with CycloneDX SBOM | 01, 12, 14 |
 | A04 Cryptographic Failures | BCrypt passwords, hashed refresh tokens, JWT algorithm allowlist with issuer/audience and key rotation, Stripe signature verification, TLS, encrypted backups | 02, 03, 09, 13 |
 | A05 Injection | Parameterized JPA only, strict validation, enum statuses, pagination/sort allowlists, upload magic-byte checks with SVG rejected, log sanitization | 04, 05, 07, 11, 12 |
 | A06 Insecure Design | Threat model below, state machine, idempotent checkout, atomic stock reservation, amount/rate limits, abuse-case tests | 06–12 |

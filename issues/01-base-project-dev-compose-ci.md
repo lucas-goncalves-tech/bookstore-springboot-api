@@ -40,3 +40,7 @@ None. This is the first issue.
 - Pin dependency versions, GitHub Actions to full commit SHAs, and compose image tags. No floating `latest` anywhere.
 - CI runs with least-privilege permissions (`contents: read` until issue 14 needs more) and includes a secret scan that fails the build on committed secrets.
 - Additional acceptance: committing a fake secret in a scratch branch fails CI; remove the branch after proving it.
+## Exact security defaults
+
+- Secret scanner: **gitleaks** in CI, pinned action SHA, default ruleset, fail on any finding.
+- Dependency scanner: **OWASP Dependency-Check** Maven plugin, gated in issue 12, fail on CVSS 7.0 or higher. Suppressions live in one reviewed file, each with a reason and an expiry date at most 90 days out; expired suppressions fail the build.

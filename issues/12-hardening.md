@@ -37,3 +37,11 @@ Verify the API category by category against the OWASP Top 10:2025 and close the 
 - [ ] CORS rejects a disallowed origin; oversized bodies are rejected early.
 - [ ] Coverage gate proof performed; CI shows the JaCoCo check executing and passing.
 - [ ] README OWASP matrix matches what the tests actually prove.
+## Exact security defaults
+
+- Rate limits (per source IP unless stated): login 5/minute per IP and per normalized email, register 5/hour per IP, refresh 30/minute per IP, checkout 20/minute per user, payment-session creation 10/minute per user, public catalog 300/minute per IP, Stripe webhook 300/minute per IP with signature failures capped at 20/minute. 429 responses carry `Retry-After`.
+- Security headers on every API response: `Strict-Transport-Security: max-age=31536000; includeSubDomains` (HTTPS only), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` (dev Swagger UI is the documented exception), `Referrer-Policy: no-referrer`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Cache-Control: no-store` on authenticated and payment responses.
+- CORS is disabled entirely: this API has no browser frontend in scope. Adding one later means an explicit single-origin allowlist from configuration, never a wildcard.
+- Request body cap: 256 KB for JSON endpoints.
+- Dependency gate: OWASP Dependency-Check, fail CVSS 7.0+, suppressions expire within 90 days. Secret gate: gitleaks, any finding fails.
+- Audit metrics: Micrometer counters `security.auth.failures`, `security.refresh.reuse`, `payments.webhook.rejections`, `payments.anomalies`, admin-authenticated metrics endpoint only. Alert thresholds for issue 13: more than 20 auth failures in 5 minutes, any refresh-token reuse, any payment amount anomaly, health check failure.

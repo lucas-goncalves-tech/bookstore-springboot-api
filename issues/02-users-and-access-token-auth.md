@@ -39,3 +39,8 @@ Users can register and log in, passwords are stored safely, and protected endpoi
 - Login failures are generic and timing-similar for unknown email versus wrong password. Credential-stuffing rate limits land in issue 12; account lockout is deliberately not used, because it lets an attacker lock out victims.
 - The seeded admin exists only when its environment variables are set, has no default password, and seeding is disabled in the production profile unless explicitly enabled for first boot.
 - Additional acceptance: weak password rejected; token with wrong issuer, audience, or algorithm rejected; login error bodies identical for unknown email and wrong password.
+## Exact security defaults
+
+- Common-password denylist: an embedded resource with at least the 1,000 most common passwords, checked case-insensitively at registration. No external breach-lookup service in this project.
+- JWT: HS256 only, `iss` = `bookstore-api`, `aud` = `bookstore-clients`, access token lifetime 15 minutes, clock skew allowance 60 seconds, `kid` header required, previous signing key accepted only via `JWT_SECRET_PREVIOUS` during a rotation window of at most 24 hours.
+- Admin seeding runs only under an explicit `seed-admin` profile with `ADMIN_EMAIL` and a policy-compliant `ADMIN_PASSWORD` set; it never runs in the plain production profile.

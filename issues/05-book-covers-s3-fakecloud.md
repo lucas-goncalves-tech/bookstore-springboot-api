@@ -42,3 +42,6 @@ Book cover images stored in S3-compatible object storage, replacing the original
 - The presigned PUT binds content type and maximum content length, expires within five minutes, and is scoped to the single server-generated key. The presigned GET sets a safe content disposition and `nosniff` response headers.
 - Bucket stays private in every environment; there is no public-read policy at any stage.
 - Additional acceptance: a renamed executable or an SVG with an image extension is rejected at confirm and deleted; a presigned PUT cannot be reused for a different key or a larger body.
+## Exact security defaults
+
+- Maximum cover size 5 MB. Accepted magic bytes: JPEG, PNG, WebP only. Presigned PUT expires in 5 minutes and binds the exact declared content length and content type. Presigned GET expires in 15 minutes.

@@ -16,7 +16,7 @@ Sessions that survive access-token expiry without weakening security: rotating r
 - Reuse detection: presenting an already-revoked refresh token is treated as theft. Revoke all sessions for that user and return 401.
 - `POST /api/v1/auth/logout` — revokes the presented session. Logout is idempotent.
 - Expired sessions are rejected. A cleanup of long-expired rows may be a scheduled job or left to a later issue; rejection correctness is what matters here.
-- Decide and document token transport (response body vs HttpOnly cookie). If cookies are chosen, address SameSite/CSRF explicitly instead of ignoring it.
+- Token transport is decided: refresh token in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie scoped to path `/api/v1/auth`, with an Origin check on refresh and logout as the CSRF defense. The access token is returned in the response body and kept in client memory only, never in local storage.
 
 ## Constraints
 
