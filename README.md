@@ -66,7 +66,7 @@ Stock is decremented when the reservation is created and returned only by the si
 
 ## Roadmap
 
-Work the issues in order. Each issue states its prerequisites, constraints, and acceptance checks, and only depends on earlier issues.
+Work the issues in order. Each issue states its prerequisites, constraints, and acceptance checks, and only depends on earlier issues. The same plan is mirrored as GitHub issues #1–#14, with numbers matching the table below: https://github.com/lucas-goncalves-tech/bookstore-springboot-api/issues
 
 | # | Issue | Outcome |
 |---|---|---|
